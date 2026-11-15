@@ -9,15 +9,26 @@ extern const uint8_t wave_rover_driver_mac[6]; // from main.c
 
 void on_data_send_callback(const uint8_t *mac_addr, esp_now_send_status_t status)
 {
-    /* Determine if send succeeded or failed and log the result */
-    const char *status_str = (status == ESP_NOW_SEND_SUCCESS) ? "SUCCESS" : "FAIL";
-    ESP_LOGI(TAG, "Send to %02x:%02x:%02x:%02x:%02x:%02x: %s", 
-             mac_addr[0], mac_addr[1], mac_addr[2], 
-             mac_addr[3], mac_addr[4], mac_addr[5], status_str);
-    
-    /* Here you could implement retry logic, update statistics, etc.
-     * For example: increment failure counter if status is FAIL
-     */
+    /* Called after every send attempt, successful or not. For a unicast send (the only kind
+     * this firmware makes), ESP_NOW_SEND_SUCCESS means the peer's WiFi MAC layer confirmed
+     * receiving the frame. It says nothing about the peer's application handling it.
+     * A broadcast has no single receiver to confirm it, so its status would not mean this.
+     *
+     * The only thing this firmware sends is the heartbeat, once per second. Log only when
+     * the result changes, so the log shows the peer going away and coming back, not every send. */
+    static bool is_first_result = true;
+    static esp_now_send_status_t last_status = ESP_NOW_SEND_SUCCESS;
+
+    if (is_first_result || status != last_status)
+    {
+        ESP_LOGI(TAG, "Send to %02x:%02x:%02x:%02x:%02x:%02x: %s",
+                 mac_addr[0], mac_addr[1], mac_addr[2],
+                 mac_addr[3], mac_addr[4], mac_addr[5],
+                 (status == ESP_NOW_SEND_SUCCESS) ? "received at the peer's WiFi MAC layer"
+                                                  : "NOT received at the peer's WiFi MAC layer (peer off, out of range or on another channel)");
+        is_first_result = false;
+        last_status = status;
+    }
 }
 
 void on_data_recv_callback(const uint8_t *mac_addr, const uint8_t *data, int len)

@@ -106,6 +106,9 @@ static esp_timer_handle_t watchdog_timer = NULL;
 /* Flag to track initialization state */
 static bool is_initialized = false;
 
+/* Reported to the wave_rover_driver board in the heartbeat */
+static bool is_moving = false;  /* The last speed applied to either motor was not 0 */
+
 /*******************************************************************************/
 /*                     GLOBAL FUNCTION DEFINITIONS                             */
 /*******************************************************************************/
@@ -208,6 +211,7 @@ void motor_control_handle_command(const uint8_t *data, size_t len)
     /* Set motor speeds */
     motor_set_speed(&left_motor, left_speed);
     motor_set_speed(&right_motor, right_speed);
+    is_moving = (left_speed != 0) || (right_speed != 0);
 
     /* Reset watchdog timer */
     esp_timer_stop(watchdog_timer);
@@ -219,6 +223,12 @@ void motor_control_stop_all(void)
     ESP_LOGI(TAG, "Stopping all motors");
     motor_set_speed(&left_motor, 0);
     motor_set_speed(&right_motor, 0);
+    is_moving = false;
+}
+
+bool motor_control_is_moving(void)
+{
+    return is_moving;
 }
 
 /*******************************************************************************/

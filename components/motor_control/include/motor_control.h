@@ -20,6 +20,7 @@ extern "C" {
 #include "esp_err.h"
 #include <stdint.h>
 #include <stddef.h>
+#include <stdbool.h>
 
 /*******************************************************************************/
 /*                                  MACROS                                     */
@@ -100,6 +101,13 @@ void motor_control_handle_command(const uint8_t *data, size_t len);
  * @details Sets all motor outputs to zero. Used by watchdog on timeout.
  */
 void motor_control_stop_all(void);
+
+/**
+ * @brief Check whether the motors are being driven.
+ *
+ * @return true if the last speed applied to either motor was not 0.
+ */
+bool motor_control_is_moving(void);
 
 #ifdef __cplusplus
 }

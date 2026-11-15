@@ -22,6 +22,7 @@
 #include "wifi_manager.h"
 #include "motor_control.h"
 #include "ota_manager.h"
+#include "robot_status_heartbeat.h"
 
 /*******************************************************************************/
 /*                                  MACROS                                     */
@@ -273,6 +274,13 @@ static esp_err_t initialize_components(void)
         return ret;
     }
     ESP_LOGI(TAG, "Controller peer added successfully");
+
+    /* Heartbeat to the wave_rover_driver board (its STATUS panel) */
+    ret = robot_status_heartbeat_start(FIRMWARE_VERSION);
+    if (ret != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Heartbeat start failed: %s", esp_err_to_name(ret)); /* Continue: only the driver's STATUS panel is affected */
+    }
 
     /******************************* Motor Control *******************************/
     ESP_LOGI(TAG, "Initializing motor control...");
