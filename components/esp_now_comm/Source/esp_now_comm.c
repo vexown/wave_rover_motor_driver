@@ -40,12 +40,12 @@
 /**
  * @brief Callback for ESP-NOW send completion
  * 
- * @param[in] mac_addr MAC address of the peer
+ * @param[in] tx_info Sending information, including the MAC address of the peer
  * @param[in] status Send status result
  * 
  * @return None
  */
-static void esp_now_send_cb(const uint8_t *mac_addr, esp_now_send_status_t status);
+static void esp_now_send_cb(const wifi_tx_info_t *tx_info, esp_now_send_status_t status);
 
 /**
  * @brief Callback for ESP-NOW data reception
@@ -266,12 +266,12 @@ esp_err_t esp_now_comm_deinit(void)
 /*                     STATIC FUNCTION DEFINITIONS                             */
 /*******************************************************************************/
 
-static void esp_now_send_cb(const uint8_t *mac_addr, esp_now_send_status_t status)
+static void esp_now_send_cb(const wifi_tx_info_t *tx_info, esp_now_send_status_t status)
 {
     /* Invoke user callback if registered */
     if (g_config.on_send) 
     {
-        g_config.on_send(mac_addr, status);
+        g_config.on_send(tx_info->des_addr, status);
     }
 }
 
